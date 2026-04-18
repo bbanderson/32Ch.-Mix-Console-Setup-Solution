@@ -1,4 +1,3 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -28,7 +27,6 @@ class _HelpState extends State<Help> {
   @override
   Widget build(BuildContext context) {
      double _width = MediaQuery.of(context).size.width;
-     double _height = MediaQuery.of(context).size.height;
 
      List<Widget> _selectedNavigationBarWidget =[
        Container(
@@ -416,9 +414,9 @@ class _HelpState extends State<Help> {
           onTap: _onItemTapped,
           currentIndex: _selectedIndex,
           items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(icon: Icon(Icons.info_outline), title: Text('Hello'),),
-            BottomNavigationBarItem(icon: Icon(Icons.border_all), title: Text('Read'),),
-            BottomNavigationBarItem(icon: Icon(Icons.settings), title: Text('Modify'),),
+            BottomNavigationBarItem(icon: Icon(Icons.info_outline), label: 'Hello'),
+            BottomNavigationBarItem(icon: Icon(Icons.border_all), label: 'Read'),
+            BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Modify'),
           ]
       ),
       body: IndexedStack(

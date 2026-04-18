@@ -1,10 +1,11 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class HelpForModCh extends StatelessWidget {
-  Text appName = Text(
+  const HelpForModCh({super.key});
+
+  static const Text appName = Text(
     '채널표',
     style: TextStyle(fontWeight: FontWeight.bold),
   );

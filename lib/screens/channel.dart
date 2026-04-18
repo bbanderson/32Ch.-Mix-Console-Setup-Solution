@@ -1,12 +1,11 @@
-import 'package:auto_size_text/auto_size_text.dart';
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:solution_4_setting/_legacy_widgets.dart';
 import 'package:solution_4_setting/models/crud.dart';
 import 'package:solution_4_setting/screens/auth.dart';
 import 'package:solution_4_setting/screens/help.dart';
-import 'package:solution_4_setting/screens/intro.dart';
 
 class Channel extends StatefulWidget {
   @override
@@ -15,31 +14,31 @@ class Channel extends StatefulWidget {
 
 class _ChannelState extends State<Channel> {
 
-  crudMethods crudObj = new crudMethods();
-  QuerySnapshot loadedChannel;
+  CrudMethods crudObj = CrudMethods();
+  QuerySnapshot? loadedChannel;
 
   int channelIndex = 0;
-  List channels;
-  Color tabColor;
-  Color unSelectedTabColor;
-  bool isSelect;
-  String input;
-  String monitor;
-  Color selectedChannelColor;
-  Color unselectedChannelColor;
-  String status;
-  String currentChannel;
+  late List channels;
+  Color? tabColor;
+  Color? unSelectedTabColor;
+  bool isSelect = false;
+  String input = '채널을 선택해주세요!';
+  String monitor = '채널을 선택해주세요!';
+  Color? selectedChannelColor;
+  Color? unselectedChannelColor;
+  String status = '채널을 선택해주세요!';
+  String currentChannel = '';
   int themeIndex = 0;
-  Color themeColor;
+  Color? themeColor;
   bool colorIndex = true;
 
-  Color defaultTheme = Colors.amber[200];
+  Color? defaultTheme = Colors.amber[200];
   Color defaultFontColor = Colors.black;
 
   Color blackModeTheme = Colors.black;
   Color blackModeFontColor = Colors.white;
 
-  Color mainCardColor = Colors.amber[200];
+  Color? mainCardColor = Colors.amber[200];
   Color mainFontColor = Colors.black;
 
 
@@ -52,12 +51,7 @@ class _ChannelState extends State<Channel> {
     channels = [singerList(), guitarList(), keysList(), drumList()];
     tabColor = Colors.amber;
     unSelectedTabColor = Colors.grey[200];
-    isSelect = false;
-    input = '채널을 선택해주세요!';
-    monitor = '채널을 선택해주세요!';
     selectedChannelColor = null;
-    status = '채널을 선택해주세요!';
-    currentChannel = '';
     themeColor = Colors.amber[200];
 
 //    crudObj.getData().then((results) {
@@ -78,20 +72,20 @@ class _ChannelState extends State<Channel> {
     super.dispose();
   }
 
-  GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  _showSnackBar() {
+  void _showSnackBar() {
     final snackBar = SnackBar(
       content: Text('채널을 수정하려면 로그인이 필요합니다.', style: TextStyle(fontFamily: 'qn', fontSize: (MediaQuery.of(context).size.width>1000)?30:15),),
       action: SnackBarAction(
         label: '로그인하기',
         onPressed: () {
           Navigator.push(
-              context, MaterialPageRoute(builder: (context) => AuthPage()));
+              context, MaterialPageRoute(builder: (context) => const AuthPage()));
         },
       ),
     );
-    _scaffoldKey.currentState.showSnackBar(snackBar);
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
 
@@ -116,16 +110,16 @@ class _ChannelState extends State<Channel> {
 //    });
 //    String _1;
 
-//    StreamBuilder(stream: Firestore.instance.collection('channels').snapshots(),
+//    StreamBuilder(stream: FirebaseFirestore.instance.collection('channels').snapshots(),
 //    builder: (context, snapshot) {
 //      if (!snapshot.hasData) {
 //        return Text('Loading..');
 //      }
-//      else return snapshot.data.documents
+//      else return snapshot.data!.docs
 //    });
 
 //    return StreamBuilder(
-//      stream: Firestore.instance.collection('channels').snapshots(),
+//      stream: FirebaseFirestore.instance.collection('channels').snapshots(),
 //      builder: (context, snapshot) {
 //        if (!snapshot.hasData) {
 //          return Scaffold(
@@ -155,12 +149,12 @@ class _ChannelState extends State<Channel> {
 //        else
     return Scaffold(
       key: _scaffoldKey,
-      resizeToAvoidBottomPadding: false,
+      
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         titleSpacing: size.width * 0.0001,
-        brightness: Brightness.light,
+        
         shape: RoundedRectangleBorder(
             side: BorderSide(style: BorderStyle.none),
             borderRadius: BorderRadius.only(
@@ -646,7 +640,7 @@ class _ChannelState extends State<Channel> {
 
   Widget singerList() {
     return StreamBuilder(
-        stream: Firestore.instance.collection('channels').snapshots(),
+        stream: FirebaseFirestore.instance.collection('channels').snapshots(),
         builder: (context, snapshot) {
           if(snapshot == null || !snapshot.hasData){
 //              _icon = Icons.cancel;
@@ -684,14 +678,14 @@ class _ChannelState extends State<Channel> {
 //                  width: 50,
 //                ),
                           title: Text(
-                            snapshot.data.documents[51]['name'],
+                            snapshot.data!.docs[51]['name'],
                             style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                           ),
                           subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                           onTap: () {
-                            _showResult(snapshot.data.documents[25]['In'],
-                                snapshot.data.documents[25]['Out']);
-                            _returnCurrentChannel(snapshot.data.documents[51]['name']);
+                            _showResult(snapshot.data!.docs[25]['In'],
+                                snapshot.data!.docs[25]['Out']);
+                            _returnCurrentChannel(snapshot.data!.docs[51]['name']);
 
                             setState(() {});
                             print('인도자 Button is clicked.');
@@ -735,14 +729,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[36]['name'],
+                      snapshot.data!.docs[36]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[10]['In'],
-                          snapshot.data.documents[10]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[36]['name']);
+                      _showResult(snapshot.data!.docs[10]['In'],
+                          snapshot.data!.docs[10]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[36]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -760,14 +754,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[38]['name'],
+                      snapshot.data!.docs[38]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[12]['In'],
-                          snapshot.data.documents[12]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[38]['name']);
+                      _showResult(snapshot.data!.docs[12]['In'],
+                          snapshot.data!.docs[12]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[38]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -785,14 +779,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[39]['name'],
+                      snapshot.data!.docs[39]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[13]['In'],
-                          snapshot.data.documents[13]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[39]['name']);
+                      _showResult(snapshot.data!.docs[13]['In'],
+                          snapshot.data!.docs[13]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[39]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -810,14 +804,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[40]['name'],
+                      snapshot.data!.docs[40]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[14]['In'],
-                          snapshot.data.documents[14]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[40]['name']);
+                      _showResult(snapshot.data!.docs[14]['In'],
+                          snapshot.data!.docs[14]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[40]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -835,14 +829,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[41]['name'],
+                      snapshot.data!.docs[41]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[15]['In'],
-                          snapshot.data.documents[15]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[41]['name']);
+                      _showResult(snapshot.data!.docs[15]['In'],
+                          snapshot.data!.docs[15]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[41]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -860,14 +854,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[42]['name'],
+                      snapshot.data!.docs[42]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[16]['In'],
-                          snapshot.data.documents[16]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[42]['name']);
+                      _showResult(snapshot.data!.docs[16]['In'],
+                          snapshot.data!.docs[16]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[42]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -885,14 +879,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[43]['name'],
+                      snapshot.data!.docs[43]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[17]['In'],
-                          snapshot.data.documents[17]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[43]['name']);
+                      _showResult(snapshot.data!.docs[17]['In'],
+                          snapshot.data!.docs[17]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[43]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -910,14 +904,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[44]['name'],
+                      snapshot.data!.docs[44]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[18]['In'],
-                          snapshot.data.documents[18]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[44]['name']);
+                      _showResult(snapshot.data!.docs[18]['In'],
+                          snapshot.data!.docs[18]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[44]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -935,14 +929,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[45]['name'],
+                      snapshot.data!.docs[45]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[19]['In'],
-                          snapshot.data.documents[19]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[45]['name']);
+                      _showResult(snapshot.data!.docs[19]['In'],
+                          snapshot.data!.docs[19]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[45]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -960,14 +954,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[37]['name'],
+                      snapshot.data!.docs[37]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Singer Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[11]['In'],
-                          snapshot.data.documents[11]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[37]['name']);
+                      _showResult(snapshot.data!.docs[11]['In'],
+                          snapshot.data!.docs[11]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[37]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -985,13 +979,13 @@ class _ChannelState extends State<Channel> {
 //    if (channelFromStore != null){
 //    return Scrollbar(
 //      child: ListView.builder(
-//        itemCount: channelFromStore.documents.length,
+//        itemCount: channelFromStore.docs.length,
 //        padding: EdgeInsets.all(10),
 ////        scrollDirection: Axis.vertical,
 //        itemBuilder: (context, i){
 //          return new ListTile(
-//            title: Text(channelFromStore.documents[i].data['In']),
-//            subtitle: Text(channelFromStore.documents[i].data['Out']),
+//            title: Text(channelFromStore.docs[i].data['In']),
+//            subtitle: Text(channelFromStore.docs[i].data['Out']),
 //          );
 //        },
 ////        children: <Widget>[
@@ -1113,7 +1107,7 @@ class _ChannelState extends State<Channel> {
 //  }
   Widget guitarList() {
     return StreamBuilder(
-        stream: Firestore.instance.collection('channels').snapshots(),
+        stream: FirebaseFirestore.instance.collection('channels').snapshots(),
         builder: (context, snapshot) {
           if(snapshot == null || !snapshot.hasData){
 //              _icon = Icons.cancel;
@@ -1147,15 +1141,15 @@ class _ChannelState extends State<Channel> {
 //                  width: 50,
 //                ),
                       title: Text(
-                        snapshot.data.documents[28]['name'],
+                        snapshot.data!.docs[28]['name'],
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                       ),
                       subtitle: Text('Mic : SM57', style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                       onLongPress: () {},
                       onTap: () {
-                        _showResult(snapshot.data.documents[2]['In'],
-                            snapshot.data.documents[2]['Out']);
-                        _returnCurrentChannel(snapshot.data.documents[28]['name']);
+                        _showResult(snapshot.data!.docs[2]['In'],
+                            snapshot.data!.docs[2]['Out']);
+                        _returnCurrentChannel(snapshot.data!.docs[28]['name']);
 
                         setState(() {});
                         print('E.G 1 Button is clicked.');
@@ -1176,14 +1170,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                       title: Text(
-                        snapshot.data.documents[29]['name'],
+                        snapshot.data!.docs[29]['name'],
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                       ),
                       subtitle: Text('Mic : SM57', style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                       onTap: () {
-                        _showResult(snapshot.data.documents[3]['In'],
-                            snapshot.data.documents[3]['Out']);
-                        _returnCurrentChannel(snapshot.data.documents[29]['name']);
+                        _showResult(snapshot.data!.docs[3]['In'],
+                            snapshot.data!.docs[3]['Out']);
+                        _returnCurrentChannel(snapshot.data!.docs[29]['name']);
 
                         setState(
                                 () {}); //                          Navigator.of(context).pop();
@@ -1203,14 +1197,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                       title: Text(
-                        snapshot.data.documents[27]['name'],
+                        snapshot.data!.docs[27]['name'],
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                       ),
                       subtitle: Text('Connect to amp', style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                       onTap: () {
-                        _showResult(snapshot.data.documents[1]['In'],
-                            snapshot.data.documents[1]['Out']);
-                        _returnCurrentChannel(snapshot.data.documents[27]['name']);
+                        _showResult(snapshot.data!.docs[1]['In'],
+                            snapshot.data!.docs[1]['Out']);
+                        _returnCurrentChannel(snapshot.data!.docs[27]['name']);
 
                         setState(
                                 () {}); //                          Navigator.of(context).pop();
@@ -1230,7 +1224,7 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                       title: Text(
-                        snapshot.data.documents[26]['name'],
+                        snapshot.data!.docs[26]['name'],
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                       ),
                       subtitle: Text(
@@ -1238,9 +1232,9 @@ class _ChannelState extends State<Channel> {
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),
                       ),
                       onTap: () {
-                        _showResult(snapshot.data.documents[0]['In'],
-                            snapshot.data.documents[0]['Out']);
-                        _returnCurrentChannel(snapshot.data.documents[26]['name']);
+                        _showResult(snapshot.data!.docs[0]['In'],
+                            snapshot.data!.docs[0]['Out']);
+                        _returnCurrentChannel(snapshot.data!.docs[26]['name']);
 
                         setState(
                                 () {}); //                          Navigator.of(context).pop();
@@ -1261,7 +1255,7 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                       title: Text(
-                        snapshot.data.documents[52]['name'],
+                        snapshot.data!.docs[52]['name'],
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                       ),
                       subtitle: Text(
@@ -1269,9 +1263,9 @@ class _ChannelState extends State<Channel> {
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),
                       ),
                       onTap: () {
-                        _showResult(snapshot.data.documents[52]['In'],
-                            snapshot.data.documents[52]['Out']);
-                        _returnCurrentChannel(snapshot.data.documents[52]['name']);
+                        _showResult(snapshot.data!.docs[52]['In'],
+                            snapshot.data!.docs[52]['Out']);
+                        _returnCurrentChannel(snapshot.data!.docs[52]['name']);
 
                         setState(
                                 () {}); //                          Navigator.of(context).pop();
@@ -1292,7 +1286,7 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                       title: Text(
-                        snapshot.data.documents[53]['name'],
+                        snapshot.data!.docs[53]['name'],
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                       ),
                       subtitle: Text(
@@ -1300,9 +1294,9 @@ class _ChannelState extends State<Channel> {
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),
                       ),
                       onTap: () {
-                        _showResult(snapshot.data.documents[53]['In'],
-                            snapshot.data.documents[53]['Out']);
-                        _returnCurrentChannel(snapshot.data.documents[53]['name']);
+                        _showResult(snapshot.data!.docs[53]['In'],
+                            snapshot.data!.docs[53]['Out']);
+                        _returnCurrentChannel(snapshot.data!.docs[53]['name']);
 
                         setState(
                                 () {}); //                          Navigator.of(context).pop();
@@ -1319,7 +1313,7 @@ class _ChannelState extends State<Channel> {
 
   Widget keysList() {
     return StreamBuilder(
-        stream: Firestore.instance.collection('channels').snapshots(),
+        stream: FirebaseFirestore.instance.collection('channels').snapshots(),
         builder: (context, snapshot) {
           if(snapshot == null || !snapshot.hasData){
 //              _icon = Icons.cancel;
@@ -1350,14 +1344,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[35]['name'],
+                      snapshot.data!.docs[35]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('DI : Green', style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[9]['In'],
-                          snapshot.data.documents[9]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[35]['name']);
+                      _showResult(snapshot.data!.docs[9]['In'],
+                          snapshot.data!.docs[9]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[35]['name']);
 
                       setState(() {});
                       print('S90ES Button is clicked.');
@@ -1375,14 +1369,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[32]['name'],
+                      snapshot.data!.docs[32]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('DI : Green', style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[6]['In'],
-                          snapshot.data.documents[6]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[32]['name']);
+                      _showResult(snapshot.data!.docs[6]['In'],
+                          snapshot.data!.docs[6]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[32]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1400,14 +1394,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[50]['name'],
+                      snapshot.data!.docs[50]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('DI : Silver', style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[24]['In'],
-                          snapshot.data.documents[24]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[50]['name']);
+                      _showResult(snapshot.data!.docs[24]['In'],
+                          snapshot.data!.docs[24]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[50]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1425,7 +1419,7 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[54]['name'],
+                      snapshot.data!.docs[54]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text(
@@ -1433,9 +1427,9 @@ class _ChannelState extends State<Channel> {
                 style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),
                     ),
                     onTap: () {
-                      _showResult(snapshot.data.documents[54]['In'],
-                          snapshot.data.documents[54]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[54]['name']);
+                      _showResult(snapshot.data!.docs[54]['In'],
+                          snapshot.data!.docs[54]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[54]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1453,7 +1447,7 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[55]['name'],
+                      snapshot.data!.docs[55]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text(
@@ -1461,9 +1455,9 @@ class _ChannelState extends State<Channel> {
                 style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),
                     ),
                     onTap: () {
-                      _showResult(snapshot.data.documents[55]['In'],
-                          snapshot.data.documents[55]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[55]['name']);
+                      _showResult(snapshot.data!.docs[55]['In'],
+                          snapshot.data!.docs[55]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[55]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1478,7 +1472,7 @@ class _ChannelState extends State<Channel> {
 
   Widget drumList() {
     return StreamBuilder(
-        stream: Firestore.instance.collection('channels').snapshots(),
+        stream: FirebaseFirestore.instance.collection('channels').snapshots(),
         builder: (context, snapshot) {
           if(snapshot == null || !snapshot.hasData){
 //              _icon = Icons.cancel;
@@ -1512,14 +1506,14 @@ class _ChannelState extends State<Channel> {
 //                  width: 50,
 //                ),
                       title: Text(
-                        snapshot.data.documents[31]['name'],
+                        snapshot.data!.docs[31]['name'],
                         style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                       ),
                       subtitle: Text('Mic : SHURE Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                       onTap: () {
-                        _showResult(snapshot.data.documents[5]['In'],
-                            snapshot.data.documents[5]['Out']);
-                        _returnCurrentChannel(snapshot.data.documents[31]['name']);
+                        _showResult(snapshot.data!.docs[5]['In'],
+                            snapshot.data!.docs[5]['Out']);
+                        _returnCurrentChannel(snapshot.data!.docs[31]['name']);
 
                         setState(() {});
                         print('Kick Button is clicked.');
@@ -1538,14 +1532,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[46]['name'],
+                      snapshot.data!.docs[46]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : Beta 87A',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[20]['In'],
-                          snapshot.data.documents[20]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[46]['name']);
+                      _showResult(snapshot.data!.docs[20]['In'],
+                          snapshot.data!.docs[20]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[46]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1563,14 +1557,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[30]['name'],
+                      snapshot.data!.docs[30]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : SHURE Box',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[4]['In'],
-                          snapshot.data.documents[4]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[30]['name']);
+                      _showResult(snapshot.data!.docs[4]['In'],
+                          snapshot.data!.docs[4]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[30]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1588,14 +1582,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[47]['name'],
+                      snapshot.data!.docs[47]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : SHURE Box - Mini',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[21]['In'],
-                          snapshot.data.documents[21]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[47]['name']);
+                      _showResult(snapshot.data!.docs[21]['In'],
+                          snapshot.data!.docs[21]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[47]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1613,14 +1607,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[48]['name'],
+                      snapshot.data!.docs[48]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : SHURE Box - Mini',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[22]['In'],
-                          snapshot.data.documents[22]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[48]['name']);
+                      _showResult(snapshot.data!.docs[22]['In'],
+                          snapshot.data!.docs[22]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[48]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1638,14 +1632,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[49]['name'],
+                      snapshot.data!.docs[49]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : SHURE Box - Mini',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[23]['In'],
-                          snapshot.data.documents[23]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[49]['name']);
+                      _showResult(snapshot.data!.docs[23]['In'],
+                          snapshot.data!.docs[23]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[49]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1663,14 +1657,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[33]['name'],
+                      snapshot.data!.docs[33]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : SHURE Box,\nDrummer가 앉은 기준으로 왼쪽',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[7]['In'],
-                          snapshot.data.documents[7]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[33]['name']);
+                      _showResult(snapshot.data!.docs[7]['In'],
+                          snapshot.data!.docs[7]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[33]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1688,14 +1682,14 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[34]['name'],
+                      snapshot.data!.docs[34]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text('Mic : SHURE Box,\nDrummer가 앉은 기준으로 오른쪽',style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),),
                     onTap: () {
-                      _showResult(snapshot.data.documents[8]['In'],
-                          snapshot.data.documents[8]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[34]['name']);
+                      _showResult(snapshot.data!.docs[8]['In'],
+                          snapshot.data!.docs[8]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[34]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1713,7 +1707,7 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[56]['name'],
+                      snapshot.data!.docs[56]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text(
@@ -1721,9 +1715,9 @@ class _ChannelState extends State<Channel> {
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),
                     ),
                     onTap: () {
-                      _showResult(snapshot.data.documents[56]['In'],
-                          snapshot.data.documents[56]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[56]['name']);
+                      _showResult(snapshot.data!.docs[56]['In'],
+                          snapshot.data!.docs[56]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[56]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
@@ -1741,7 +1735,7 @@ class _ChannelState extends State<Channel> {
 //                width: 50,
 //              ),
                     title: Text(
-                      snapshot.data.documents[57]['name'],
+                      snapshot.data!.docs[57]['name'],
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?30:20),
                     ),
                     subtitle: Text(
@@ -1749,9 +1743,9 @@ class _ChannelState extends State<Channel> {
                       style: TextStyle(fontSize: (MediaQuery.of(context).size.width>1000)?20:10),
                     ),
                     onTap: () {
-                      _showResult(snapshot.data.documents[57]['In'],
-                          snapshot.data.documents[57]['Out']);
-                      _returnCurrentChannel(snapshot.data.documents[57]['name']);
+                      _showResult(snapshot.data!.docs[57]['In'],
+                          snapshot.data!.docs[57]['Out']);
+                      _returnCurrentChannel(snapshot.data!.docs[57]['name']);
 
                       setState(
                               () {}); //                          Navigator.of(context).pop();
