@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:solution_4_setting/_legacy_widgets.dart';
 import 'package:solution_4_setting/models/crud.dart';
-import 'package:solution_4_setting/screens/auth.dart';
+import 'package:solution_4_setting/features/auth/auth_page.dart';
 import 'package:solution_4_setting/screens/help.dart';
 
 class Channel extends StatefulWidget {
